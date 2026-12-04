@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GnoStream — Native GNOT Streaming Treasury &amp; Milestone Escrow (Onyx)</title>
+  <style>
+    :root {
+      --bg: #0b0e14; --panel: #131823; --panel-2: #19202e; --border: #263147;
+      --text: #e8edf7; --muted: #8b9bb8; --gold: #f5b942; --emerald: #2ee6a6;
+      --blue: #58a6ff; --red: #ff6b7a; --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 28px; border-bottom: 1px solid var(--border); background: linear-gradient(90deg, #101622, #141c2b); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(46, 230, 166, 0.14); color: var(--emerald); border: 1px solid rgba(46, 230, 166, 0.35); }
+    .badge.gold { background: rgba(245, 185, 66, 0.14); color: var(--gold); border-color: rgba(245, 185, 66, 0.35); }
+    .badge.red { background: rgba(255, 107, 122, 0.14); color: var(--red); border-color: rgba(255, 107, 122, 0.35); }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
+    .net-pill { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--emerald); background: #0f1b20; border: 1px solid #1f4b3e; padding: 6px 12px; border-radius: 8px; }
+    main { max-width: 1240px; margin: 0 auto; padding: 22px 24px 48px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: ui-monospace, Consolas, monospace; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .tab.active { background: var(--panel-2); color: var(--gold); border-color: var(--gold); }
+    .split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    h2 { margin: 0 0 12px; font-size: 16px; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    .bar-bg { width: 100%; height: 8px; background: #1e2638; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--emerald)); border-radius: 99px; }
+    .btn { background: #1f2b42; color: #fff; border: 1px solid #354769; padding: 6px 11px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .btn:hover { border-color: var(--gold); color: var(--gold); }
+    .btn.primary { background: linear-gradient(135deg, #d8961f, #f5b942); color: #0c0f16; border: none; }
+    .btn.emerald { background: rgba(46, 230, 166, 0.16); color: var(--emerald); border-color: rgba(46, 230, 166, 0.45); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    pre { background: #090c12; border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.5; color: #cfe2ff; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none; }
+    svg { width: 100%; height: 190px; display: block; }
+    .toast { position: fixed; bottom: 18px; right: 20px; background: #132820; border: 1px solid var(--emerald); color: var(--emerald); padding: 10px 14px; border-radius: 8px; font-size: 12px; font-family: ui-monospace, Consolas, monospace; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>GnoStream</h1>
+      <span class="badge gold">GNOME TAVERN · GNO.LAND</span>
+      <span class="badge">p/streammath + r/gnostream</span>
+    </div>
+    <div class="net-pill" id="netPill">Connecting to Onyx Testnet (onyx-1)...</div>
+  </header>
+
+  <main>
+    <div class="grid-4">
+      <div class="card">
+        <div class="kpi-label">Escrow Locked TVL</div>
+        <div class="kpi-val" id="kpiLocked" style="color:var(--gold)">--</div>
+        <div class="kpi-sub" id="kpiLockedRaw">-- ugnot</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Total Disbursed</div>
+        <div class="kpi-val" id="kpiDisbursed" style="color:var(--emerald)">--</div>
+        <div class="kpi-sub">100% Banker Conservation</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Streams / Bounties</div>
+        <div class="kpi-val" id="kpiCounts">--</div>
+        <div class="kpi-sub" id="kpiDisputes">Disputes resolved: --</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Onyx Live Height</div>
+        <div class="kpi-val" id="kpiHeight" style="color:var(--blue)">--</div>
+        <div class="kpi-sub" id="kpiVersion">onyx-1 · GnoVM v0.9</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" style="margin:0; border:none; padding:0;">
+        <button class="tab active" data-tab="streams">Vesting Streams</button>
+        <button class="tab" data-tab="bounties">Milestone Bounties &amp; 2-of-3 Arbiters</button>
+        <button class="tab" data-tab="gnoweb">Native gnoweb Render()</button>
+        <button class="tab" data-tab="onyx">Onyx Deploy &amp; CLI</button>
+      </div>
+      <div class="row-actions">
+        <button class="btn emerald" id="btnAdvance">+3 Days (Simulate Blocks)</button>
+        <button class="btn primary" id="btnNewStream">+ New 5 GNOT Stream</button>
+      </div>
+    </div>
+
+    <section id="tab-streams" class="split">
+      <div class="card">
+        <h2>Native GNOT Vesting Streams (Cliff + Linear Overflow-Safe Math)</h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Title</th><th>Total</th><th>Vested / Claimable</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="streamsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Live Vesting Curve &amp; Conservation Proof</h2>
+        <svg id="vestingSvg" viewBox="0 0 460 190"></svg>
+        <div class="kpi-sub" style="margin-top:10px;">
+          Invariant: <span style="color:var(--emerald)">alreadyClaimed + toRecipient + toSponsor == totalAmount</span><br />
+          Security: <span style="color:var(--gold)">cur.Previous().IsUserCall()</span> blocks cross-realm OriginSend spoofing.
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-bounties" class="card hidden">
+      <h2>Milestone Bounty Escrow &amp; Deterministic 2-of-3 Arbiter Quorum</h2>
+      <div id="bountiesWrap"></div>
+    </section>
+
+    <section id="tab-gnoweb" class="card hidden">
+      <h2>Zero-ABI Native <code>gnoweb</code> Markdown Output (<code>Render("")</code>)</h2>
+      <pre id="gnowebPre"></pre>
+    </section>
+
+    <section id="tab-onyx" class="card hidden">
+      <h2>Onyx Testnet (<code>onyx-1</code>) Package Paths &amp; Live RPC Telemetry</h2>
+      <pre id="onyxPre"></pre>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentData = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function drawCurve(streams) {
+      const svg = document.getElementById("vestingSvg");
+      const st = streams[0];
+      if (!st) { svg.innerHTML = ""; return; }
+      const total = Number(st.totalAmount);
+      const dur = Math.max(1, st.endTime - st.startTime);
+      const cliffFrac = Math.min(1, Math.max(0, (st.cliffTime - st.startTime) / dur));
+      const nowFrac = Math.min(1, Math.max(0, (currentData.state.now - st.startTime) / dur));
+      const x0 = 36, y0 = 160, w = 400, h = 130;
+      const xc = x0 + cliffFrac * w;
+      const yc = y0 - cliffFrac * h;
+      const xn = x0 + nowFrac * w;
+      const yn = nowFrac < cliffFrac ? y0 : y0 - nowFrac * h;
+      svg.innerHTML = `
+        <line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#2b3a55" stroke-width="1"/>
+        <line x1="${x0}" y1="${y0-h}" x2="${x0}" y2="${y0}" stroke="#2b3a55" stroke-width="1"/>
+        <polyline points="${x0},${y0} ${xc},${y0} ${xc},${yc} ${x0+w},${y0-h}" fill="none" stroke="#f5b942" stroke-width="2.5"/>
+        <line x1="${xn}" y1="${y0-h}" x2="${xn}" y2="${y0}" stroke="#2ee6a6" stroke-dasharray="4 3" stroke-width="1.5"/>
+        <circle cx="${xn}" cy="${yn}" r="5.5" fill="#2ee6a6"/>
+        <text x="${x0}" y="20" fill="#8b9bb8" font-size="11">Stream #${st.id}: ${st.title} (${(total/1e6).toFixed(2)} GNOT)</text>
+        <text x="${xc+4}" y="${y0-6}" fill="#f5b942" font-size="10">Cliff ${(cliffFrac*100).toFixed(0)}%</text>
+        <text x="${Math.min(xn+6, 330)}" y="${Math.max(yn-8, 36)}" fill="#2ee6a6" font-size="11">Now: ${st.pct.toFixed(1)}% vested</text>
+      `;
+    }
+
+    function render(data) {
+      currentData = data;
+      const { onyx, state } = data;
+      const s = state.stats;
+      document.getElementById("kpiLocked").textContent = s.lockedFormatted;
+      document.getElementById("kpiLockedRaw").textContent = `${s.lockedUgnot} ugnot`;
+      document.getElementById("kpiDisbursed").textContent = s.disbursedFormatted;
+      document.getElementById("kpiCounts").textContent = `${s.streamCount} / ${s.bountyCount}`;
+      document.getElementById("kpiDisputes").textContent = `Disputes resolved: ${s.disputesResolved}`;
+
+      if (onyx.status.connected) {
+        document.getElementById("netPill").textContent = `LIVE · ${onyx.status.network} #${onyx.status.latestHeight.toLocaleString()} (${onyx.status.buildVersion})`;
+        document.getElementById("kpiHeight").textContent = `#${onyx.status.latestHeight.toLocaleString()}`;
+        document.getElementById("kpiVersion").textContent = `${onyx.status.network} · ${onyx.status.buildVersion}`;
+      } else {
+        document.getElementById("netPill").textContent = `OFFLINE SIM · onyx-1`;
+        document.getElementById("kpiHeight").textContent = "Local GnoVM";
+      }
+
+      const sb = document.getElementById("streamsBody");
+      sb.innerHTML = state.streams.map((st) => `
+        <tr>
+          <td class="mono">#${st.id}</td>
+          <td><strong>${st.title}</strong><div class="mono" style="color:var(--muted)">${st.recipient.slice(0,12)}...${st.recipient.slice(-6)}</div></td>
+          <td class="mono">${st.totalFormatted}</td>
+          <td>
+            <div class="mono">${st.vestedFormatted} (${st.pct.toFixed(1)}%) · <span style="color:var(--emerald)">+${st.claimableFormatted}</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${st.pct}%"></div></div>
+          </td>
+          <td><span class="badge ${st.status === "ACTIVE" ? "" : st.status === "CANCELLED" ? "red" : "gold"}">${st.status}</span></td>
+          <td class="row-actions">
+            ${st.status === "ACTIVE" && BigInt(st.claimable) > 0n ? `<button class="btn emerald" onclick="claimStream(${st.id})">Claim</button>` : ""}
+            ${st.status === "ACTIVE" && st.cancelable ? `<button class="btn" onclick="cancelStream(${st.id})">Cancel</button>` : ""}
+          </td>
+        </tr>
+      `).join("");
+
+      drawCurve(state.streams);
+
+      const bw = document.getElementById("bountiesWrap");
+      bw.innerHTML = state.bounties.map((b) => `
+        <div style="margin-bottom:18px; padding:14px; background:var(--panel-2); border:1px solid var(--border); border-radius:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div><strong>Bounty #${b.id} — ${b.title}</strong> <span class="mono" style="color:var(--muted)">(Builder: ${b.builder.slice(0,12)}...)</span></div>
+            <div class="mono">Funded: <span style="color:var(--gold)">${b.totalFundedFormatted}</span> · Released: <span style="color:var(--emerald)">${b.totalReleasedFormatted}</span></div>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Milestone</th><th>Tranche</th><th>Status</th><th>Arbiter Votes (2-of-3)</th><th>Action</th></tr></thead>
+            <tbody>
+              ${b.milestones.map((m) => `
+                <tr>
+                  <td class="mono">${m.index}</td>
+                  <td>${m.title}<div class="mono" style="color:var(--muted)">${m.deliverable || m.disputeReason || "Pending submission"}</div></td>
+                  <td class="mono">${m.amountFormatted}</td>
+                  <td><span class="badge ${m.status === "DISPUTED" ? "red" : m.status === "APPROVED" || m.status === "RESOLVED" ? "" : "gold"}">${m.status}${m.status === "RESOLVED" ? " · " + m.finalVerdictLabel : ""}</span></td>
+                  <td class="mono">${m.voteLabels.join(" | ")}</td>
+                  <td class="row-actions">
+                    ${m.status === "PENDING" ? `<button class="btn emerald" onclick="approveMs(${b.id},${m.index})">Approve</button>` : ""}
+                    ${m.status === "DISPUTED" ? `<button class="btn primary" onclick="voteMs(${b.id},${m.index},'${b.arbiters[1]}',3)">Arb #2 Vote 50/50</button><button class="btn emerald" onclick="voteMs(${b.id},${m.index},'${b.arbiters[1]}',1)">Release</button>` : ""}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `).join("");
+
+      document.getElementById("gnowebPre").textContent = state.gnowebMarkdown;
+      document.getElementById("onyxPre").textContent = JSON.stringify({
+        chainId: onyx.chainId,
+        rpcUrl: onyx.status.rpcUrl,
+        liveBlockHeight: onyx.status.latestHeight,
+        buildVersion: onyx.status.buildVersion,
+        deployerAddress: onyx.deployer,
+        deployerBalanceUgnot: onyx.balance.ugnot,
+        purePackagePath: onyx.pkgPath,
+        statefulRealmPath: onyx.realmPath,
+        onyxRealmDeployed: onyx.render.deployed,
+        faucetUrl: onyx.faucetUrl,
+        exampleGnokeyClaim: state.streams[0]?.gnokeyClaimCmd || "",
+      }, null, 2);
+    }
+
+    async function load() {
+      const r = await fetch("/api/state");
+      render(await r.json());
+    }
+    async function claimStream(id) {
+      const r = await fetch(`/api/streams/${id}/claim`, { method: "POST" });
+      const j = await r.json();
+      if (j.ok) { toast(`Claimed ${j.claimedUgnot} ugnot from Stream #${id}`); load(); } else toast(j.error);
+    }
+    async function cancelStream(id) {
+      const r = await fetch(`/api/streams/${id}/cancel`, { method: "POST" });
+      const j = await r.json();
+      if (j.ok) { toast(`Cancelled #${id}: rec=${j.toRecipient} spon=${j.toSponsor}`); load(); } else toast(j.error);
+    }
+    async function approveMs(bid, idx) {
+      const r = await fetch(`/api/bounties/${bid}/approve`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ milestoneIdx: idx }) });
+      const j = await r.json();
+      if (j.ok) { toast(`Approved Bounty #${bid} Milestone #${idx}`); load(); } else toast(j.error);
+    }
+    async function voteMs(bid, idx, arbiter, verdictCode) {
+      const r = await fetch(`/api/bounties/${bid}/vote`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ milestoneIdx: idx, arbiter, verdictCode }) });
+      const j = await r.json();
+      if (j.ok) { toast(`Arbiter Vote -> ${j.result.status}`); load(); } else toast(j.error);
+    }
+
+    document.getElementById("btnAdvance").onclick = async () => {
+      await fetch("/api/advance", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seconds: 86400 * 3 }) });
+      toast("Advanced chain time +3 days");
+      load();
+    };
+    document.getElementById("btnNewStream").onclick = async () => {
+      await fetch("/api/streams", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          recipient: "g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj",
+          title: "Tavern Builder Micro-Grant",
+          amountUgnot: "5000000",
+          cliffSeconds: 86400 * 2,
+          durationSeconds: 86400 * 14,
+          cancelable: true,
+        }),
+      });
+      toast("Created 5.00 GNOT linear stream");
+      load();
+    };
+    function selectTab(target) {
+      if (!["streams", "bounties", "gnoweb", "onyx"].includes(target)) return;
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
+      ["streams", "bounties", "gnoweb", "onyx"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== target);
+      });
+    }
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.onclick = () => selectTab(btn.dataset.tab);
+    });
+    const initTab = new URLSearchParams(location.search).get("tab");
+    if (initTab) selectTab(initTab);
+    load();
+  </script>
+</body>
+</html>
