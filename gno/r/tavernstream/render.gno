@@ -1,4 +1,4 @@
-package gnostream
+package tavernstream
 
 import (
 	"strconv"
@@ -30,37 +30,37 @@ func Render(path string) string {
 		return renderStreamsList("")
 	case "stream":
 		if len(parts) < 2 {
-			return "# GnoStream\n\nMissing stream ID. [Back to overview](:)"
+			return "# TavernStream\n\nMissing stream ID. [Back to overview](:)"
 		}
 		id, err := strconv.ParseUint(parts[1], 10, 64)
 		if err != nil {
-			return "# GnoStream\n\nInvalid stream ID."
+			return "# TavernStream\n\nInvalid stream ID."
 		}
 		return renderStreamDetail(id)
 	case "bounties":
 		return renderBountiesList("")
 	case "bounty":
 		if len(parts) < 2 {
-			return "# GnoStream\n\nMissing bounty ID. [Back to overview](:)"
+			return "# TavernStream\n\nMissing bounty ID. [Back to overview](:)"
 		}
 		id, err := strconv.ParseUint(parts[1], 10, 64)
 		if err != nil {
-			return "# GnoStream\n\nInvalid bounty ID."
+			return "# TavernStream\n\nInvalid bounty ID."
 		}
 		return renderBountyDetail(id)
 	case "account":
 		if len(parts) < 2 {
-			return "# GnoStream\n\nMissing account address."
+			return "# TavernStream\n\nMissing account address."
 		}
 		return renderAccount(parts[1])
 	default:
-		return "# GnoStream — 404\n\nUnknown route `" + clean + "`. [Return Home](:)"
+		return "# TavernStream — 404\n\nUnknown route `" + clean + "`. [Return Home](:)"
 	}
 }
 
 func renderHome() string {
 	var sb strings.Builder
-	sb.WriteString("# GnoStream — Native GNOT Streaming Treasury & Milestone Escrow\n\n")
+	sb.WriteString("# TavernStream — Native GNOT Streaming Treasury & Milestone Escrow\n\n")
 	sb.WriteString("> Built for the **Gnome Tavern Hackathon** on Gno.land (`onyx-1`). Zero-ABI native `ugnot` vesting streams, multi-milestone grant escrows, and deterministic 2-of-3 arbiter dispute resolution.\n\n")
 
 	sb.WriteString("## Treasury Overview\n\n")
@@ -87,7 +87,7 @@ func renderHome() string {
 
 func renderStreamsList(filterAddr string) string {
 	var sb strings.Builder
-	sb.WriteString("# GnoStream — Vesting Streams\n\n")
+	sb.WriteString("# TavernStream — Vesting Streams\n\n")
 	sb.WriteString("[← Overview](:) | [Bounties](:bounties)\n\n")
 	sb.WriteString(renderStreamsTable(filterAddr, 50))
 	return sb.String()
@@ -171,7 +171,7 @@ func renderStreamDetail(streamID uint64) string {
 
 func renderBountiesList(filterAddr string) string {
 	var sb strings.Builder
-	sb.WriteString("# GnoStream — Milestone Bounties\n\n")
+	sb.WriteString("# TavernStream — Milestone Bounties\n\n")
 	sb.WriteString("[← Overview](:) | [Streams](:streams)\n\n")
 	sb.WriteString(renderBountiesTable(filterAddr, 50))
 	return sb.String()

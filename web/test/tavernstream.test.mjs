@@ -10,7 +10,7 @@ import {
   formatGNOT,
   renderProgressBar,
 } from "../src/streamMath.mjs";
-import { GnoStreamEngine } from "../src/stateEngine.mjs";
+import { TavernStreamEngine } from "../src/stateEngine.mjs";
 import { fetchOnyxStatus, buildGnokeyCommand, REALM_PATH } from "../src/onyxClient.mjs";
 import { createServer } from "../server.mjs";
 
@@ -38,8 +38,8 @@ test("streamMath cancellation and dispute conservation invariants hold across al
   assert.deepEqual(tallyQuorum(1, 1, 1, 2), { verdict: VERDICT.SPLIT_50_50, reached: true });
 });
 
-test("GnoStreamEngine dispute 2-of-3 quorum settles funds and maintains conservation", () => {
-  const eng = new GnoStreamEngine();
+test("TavernStreamEngine dispute 2-of-3 quorum settles funds and maintains conservation", () => {
+  const eng = new TavernStreamEngine();
   const snapBefore = eng.snapshot();
   const b = snapBefore.bounties[0];
   // Arbiter #2 agrees with Arbiter #1 on Split 50/50 -> settles 8,000,000 ugnot into 4M + 4M
@@ -70,7 +70,7 @@ test("HTTP server serves /api/health, /api/state, stream actions, and blocks pat
     assert.equal(h.ok, true);
     const st = await fetch(`${base}/api/state`).then((r) => r.json());
     assert.ok(st.state.streams.length >= 2);
-    assert.ok(st.state.gnowebMarkdown.includes("GnoStream"));
+    assert.ok(st.state.gnowebMarkdown.includes("TavernStream"));
     const adv = await fetch(`${base}/api/advance`, {
       method: "POST",
       headers: { "content-type": "application/json" },

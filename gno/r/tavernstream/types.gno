@@ -1,6 +1,6 @@
-// Package gnostream implements an on-chain native-GNOT streaming treasury,
+// Package tavernstream implements an on-chain native-GNOT streaming treasury,
 // milestone bounty escrow, and 2-of-3 arbiter dispute arbitration protocol for gno.land.
-package gnostream
+package tavernstream
 
 import (
 	"chain"
@@ -139,18 +139,18 @@ var (
 // `OriginSend()` confusion attacks and returns the exact ugnot amount attached to the tx.
 func requireOriginUgnot(cur realm) (caller address, amount int64) {
 	if !cur.Previous().IsUserCall() {
-		panic("gnostream: only direct user calls (maketx call) accepted")
+		panic("tavernstream: only direct user calls (maketx call) accepted")
 	}
 	caller = cur.Previous().Address()
 	sent := unsafe.OriginSend()
 	if len(sent) != 1 || sent[0].Denom != DenomUgnot || sent[0].Amount <= 0 {
-		panic("gnostream: must attach positive ugnot only")
+		panic("tavernstream: must attach positive ugnot only")
 	}
 	amount = sent[0].Amount
 	// Verify realm actually holds at least the newly locked funds plus existing locked liabilities.
 	b := banker.NewReadonlyBanker()
 	if b.GetCoin(cur.Address(), DenomUgnot) < totalLockedUgnot+amount {
-		panic("gnostream: realm balance solvency invariant failed")
+		panic("tavernstream: realm balance solvency invariant failed")
 	}
 	return caller, amount
 }
@@ -166,7 +166,7 @@ func sendUgnot(cur realm, to address, amount int64) {
 func validateTitle(title string) string {
 	trimmed := strings.TrimSpace(title)
 	if trimmed == "" || len(trimmed) > MaxTitleLen {
-		panic("gnostream: title must be 1..120 bytes")
+		panic("tavernstream: title must be 1..120 bytes")
 	}
 	return trimmed
 }

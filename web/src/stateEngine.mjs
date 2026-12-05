@@ -11,7 +11,7 @@ import {
 } from "./streamMath.mjs";
 import { DEPLOYER_ADDR, buildGnokeyCommand } from "./onyxClient.mjs";
 
-export class GnoStreamEngine {
+export class TavernStreamEngine {
   constructor(initialUnix = 1796374800) {
     this.now = initialUnix;
     this.nextStreamId = 1;
@@ -273,7 +273,7 @@ export class GnoStreamEngine {
 
   renderGnowebMarkdown() {
     const lines = [
-      "# GnoStream — Native GNOT Streaming Treasury & Milestone Escrow",
+      "# TavernStream — Native GNOT Streaming Treasury & Milestone Escrow",
       "",
       "| Metric | Value |",
       "|---|---|",

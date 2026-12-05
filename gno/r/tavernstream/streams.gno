@@ -1,4 +1,4 @@
-package gnostream
+package tavernstream
 
 import (
 	"chain"
@@ -25,14 +25,14 @@ func CreateStream(
 ) uint64 {
 	sponsor, amount := requireOriginUgnot(cur)
 	if !recipient.IsValid() || recipient == sponsor {
-		panic("gnostream: invalid recipient address")
+		panic("tavernstream: invalid recipient address")
 	}
 	cleanTitle := validateTitle(title)
 	if durationSeconds <= 0 {
-		panic("gnostream: durationSeconds must be > 0")
+		panic("tavernstream: durationSeconds must be > 0")
 	}
 	if cliffSeconds < 0 || cliffSeconds > durationSeconds {
-		panic("gnostream: cliffSeconds must be in [0, durationSeconds]")
+		panic("tavernstream: cliffSeconds must be in [0, durationSeconds]")
 	}
 
 	now := time.Now().Unix()
@@ -69,15 +69,15 @@ func CreateStream(
 // Callable by the recipient (or sponsor as a push convenience).
 func ClaimStream(cur realm, streamID uint64) int64 {
 	if !cur.Previous().IsUserCall() {
-		panic("gnostream: only direct user calls accepted")
+		panic("tavernstream: only direct user calls accepted")
 	}
 	caller := cur.Previous().Address()
 	st := mustGetStream(streamID)
 	if st.Status != StreamActive {
-		panic("gnostream: stream is not active")
+		panic("tavernstream: stream is not active")
 	}
 	if caller != st.Recipient && caller != st.Sponsor {
-		panic("gnostream: only recipient or sponsor may claim")
+		panic("tavernstream: only recipient or sponsor may claim")
 	}
 
 	now := time.Now().Unix()
@@ -90,7 +90,7 @@ func ClaimStream(cur realm, streamID uint64) int64 {
 		now,
 	)
 	if claimable <= 0 {
-		panic("gnostream: nothing claimable yet")
+		panic("tavernstream: nothing claimable yet")
 	}
 
 	// Checks-Effects-Interactions
@@ -116,18 +116,18 @@ func ClaimStream(cur realm, streamID uint64) int64 {
 // accrued unvested balance returns to sponsor; accrued vested balance goes to recipient.
 func CancelStream(cur realm, streamID uint64) (toRecipient int64, toSponsor int64) {
 	if !cur.Previous().IsUserCall() {
-		panic("gnostream: only direct user calls accepted")
+		panic("tavernstream: only direct user calls accepted")
 	}
 	caller := cur.Previous().Address()
 	st := mustGetStream(streamID)
 	if st.Status != StreamActive {
-		panic("gnostream: stream is not active")
+		panic("tavernstream: stream is not active")
 	}
 	if !st.Cancelable {
-		panic("gnostream: stream is irrevocable")
+		panic("tavernstream: stream is irrevocable")
 	}
 	if caller != st.Sponsor {
-		panic("gnostream: only sponsor may cancel stream")
+		panic("tavernstream: only sponsor may cancel stream")
 	}
 
 	now := time.Now().Unix()
@@ -141,7 +141,7 @@ func CancelStream(cur realm, streamID uint64) (toRecipient int64, toSponsor int6
 	)
 	remaining := st.TotalAmount - st.Claimed
 	if toRecipient+toSponsor != remaining {
-		panic("gnostream: conservation invariant violated")
+		panic("tavernstream: conservation invariant violated")
 	}
 
 	st.Claimed += toRecipient
@@ -186,11 +186,11 @@ func PreviewClaimable(streamID uint64) int64 {
 
 func mustGetStream(streamID uint64) *Stream {
 	if streamID == 0 {
-		panic("gnostream: invalid stream ID")
+		panic("tavernstream: invalid stream ID")
 	}
 	st, ok := streams.Get(parseUint64ID(streamID)).(*Stream)
 	if !ok {
-		panic("gnostream: stream not found")
+		panic("tavernstream: stream not found")
 	}
 	return st
 }

@@ -4,7 +4,7 @@ export const ONYX_RPC_URL = process.env.GNO_RPC_URL || "https://rpc.onyx.testnet
 export const ONYX_CHAIN_ID = "onyx-1";
 export const DEPLOYER_ADDR = "g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0";
 export const PKG_PATH = `gno.land/p/${DEPLOYER_ADDR}/streammath`;
-export const REALM_PATH = `gno.land/r/${DEPLOYER_ADDR}/gnostream`;
+export const REALM_PATH = `gno.land/r/${DEPLOYER_ADDR}/tavernstream`;
 
 export async function fetchOnyxStatus(rpcUrl = ONYX_RPC_URL, timeoutMs = 6000) {
   const controller = new AbortController();
@@ -12,7 +12,7 @@ export async function fetchOnyxStatus(rpcUrl = ONYX_RPC_URL, timeoutMs = 6000) {
   try {
     const res = await fetch(`${rpcUrl.replace(/\/+$/, "")}/status`, {
       signal: controller.signal,
-      headers: { "user-agent": "gnostream-tavern/1.0" },
+      headers: { "user-agent": "tavernstream/1.0" },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const j = await res.json();

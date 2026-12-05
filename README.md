@@ -1,13 +1,13 @@
-# GnoStream — Native GNOT Streaming Treasury, Milestone Bounty Escrow & 2-of-3 Arbiter Realm
+# TavernStream — Native GNOT Streaming Treasury, Milestone Bounty Escrow & 2-of-3 Arbiter Realm
 
 > Built for the **Gnome Tavern Hackathon** on **Gno.land (`onyx-1`)** (`gno = "0.9"`).  
 > Zero-ABI native `ugnot` linear vesting streams, multi-milestone grant escrows, deterministic 2-of-3 arbiter dispute resolution, and an on-chain `gnoweb` Markdown UI powered by `p/moul/txlink/v0`.
 
-![GnoStream Live Console Overview](demo/01-overview.png)
+![TavernStream Live Console Overview](demo/01-overview.png)
 
 ---
 
-## Why GnoStream on Gno.land?
+## Why TavernStream on Gno.land?
 
 DAO treasuries, grant committees, and hackathons on Gno.land need programmable, auditable `ugnot` disbursement primitives that feel native to Gno rather than ported from Solidity:
 
@@ -32,7 +32,7 @@ DAO treasuries, grant committees, and hackathons on Gno.land need programmable, 
                                        | imports
                                        v
 +-----------------------------------------------------------------------------+
-|  gno.land/r/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/gnostream (Realm)      |
+|  gno.land/r/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/tavernstream (Realm)      |
 |  - Streams:  CreateStream, ClaimStream, CancelStream, PreviewClaimable      |
 |  - Bounties: CreateBounty, SubmitMilestone, ApproveMilestone,               |
 |              OpenDispute, VoteDispute (2-of-3 + 1-1-1 50/50 fallback),      |
@@ -78,7 +78,7 @@ All **15/15 automated tests** pass (`gno lint` = 0 errors across all Gno package
 | `TestDisputeQuorumAndSplits` | PASS | `387,906` |
 | `TestRenderProgressBarAndFormatGNOT` | PASS | `860,429` |
 
-### 2. Stateful Realm — `gno.land/r/.../gnostream` (`gno test -v`: 5/5 PASS)
+### 2. Stateful Realm — `gno.land/r/.../tavernstream` (`gno test -v`: 5/5 PASS)
 | Test | Status | GnoVM Gas |
 |---|---|---|
 | `TestStreamFullLifecycleWithCliff` | PASS | `5,204,320` |
@@ -98,7 +98,7 @@ All **15/15 automated tests** pass (`gno lint` = 0 errors across all Gno package
 
 ## Screenshots & Demo Video
 
-- **720p H.264 Demo Video:** [`demo/gnostream-demo.mp4`](demo/gnostream-demo.mp4)
+- **720p H.264 Demo Video:** [`demo/tavernstream-demo.mp4`](demo/tavernstream-demo.mp4)
 - **Live Console Overview & Vesting Curve:** [`demo/01-overview.png`](demo/01-overview.png)
 - **Milestone Bounties & 2-of-3 Arbiter Workbench:** [`demo/02-bounties.png`](demo/02-bounties.png)
 - **Native On-Chain `Render()` Markdown Preview & Onyx RPC Telemetry:** [`demo/03-render-onyx.png`](demo/03-render-onyx.png)
@@ -124,27 +124,27 @@ npm start
 
 ### Deploy to Gno.land Onyx Testnet (`onyx-1`)
 1. Fund deployer address `g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0` via [https://faucet.gno.land](https://faucet.gno.land).
-2. Run the deployment script (publishes `p/streammath` first, then `r/gnostream`):
+2. Run the deployment script (publishes `p/streammath` first, then `r/tavernstream`):
 ```powershell
 .\scripts\deploy-onyx.ps1
 ```
 3. Browse the live on-chain realm UI at:
-   `https://onyx.testnets.gno.land/r/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/gnostream`
+   `https://onyx.testnets.gno.land/r/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/tavernstream`
 
 ---
 
 ## Repository Layout
 
 ```
-gnostream-tavern/
+tavernstream/
 ├── gno/
 │   ├── p/streammath/         # Pure Gno 0.9 library + GnoVM unit tests
-│   └── r/gnostream/          # Stateful Gno 0.9 realm (streams, bounties, disputes, Render) + GnoVM tests
+│   └── r/tavernstream/          # Stateful Gno 0.9 realm (streams, bounties, disputes, Render) + GnoVM tests
 ├── web/
 │   ├── src/                  # Zero-dep ESM Onyx RPC client, BigInt streamMath mirror, state engine
 │   ├── public/index.html     # Dark obsidian Onyx console UI (SVG vesting chart + txlink + gnokey builder)
 │   ├── server.mjs            # HTTP + REST API server
-│   └── test/gnostream.test.mjs
+│   └── test/tavernstream.test.mjs
 ├── scripts/
 │   ├── test-gno.ps1          # Reproducible Gno lint + GnoVM test + npm test runner
 │   └── deploy-onyx.ps1       # 1-command onyx-1 deployment script

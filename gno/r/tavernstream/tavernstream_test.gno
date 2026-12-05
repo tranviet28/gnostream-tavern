@@ -1,4 +1,4 @@
-package gnostream
+package tavernstream
 
 import (
 	"chain"
@@ -11,7 +11,7 @@ import (
 	"gno.land/p/nt/uassert/v0"
 )
 
-const testPkgPath = "gno.land/r/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/gnostream"
+const testPkgPath = "gno.land/r/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/tavernstream"
 
 func setupUserCallWithCoins(cur realm, user address, amount int64) {
 	realmAddr := chain.PackageAddress(testPkgPath)
@@ -113,7 +113,7 @@ func TestStreamCancelConservationAndIrrevocableGuard(cur realm, t *testing.T) {
 	irrevID := CreateStream(cross(cur), recipient, "Irrevocable Grant", 0, 100, false)
 	testing.SetRealm(testing.NewUserRealm(sponsor))
 	testing.SetOriginSend(nil)
-	uassert.AbortsWithMessage(t, cur, "gnostream: stream is irrevocable", func() {
+	uassert.AbortsWithMessage(t, cur, "tavernstream: stream is irrevocable", func() {
 		CancelStream(cross(cur), irrevID)
 	})
 }
@@ -151,7 +151,7 @@ func TestBountyMilestoneApprovalAndDisputeQuorum(cur realm, t *testing.T) {
 
 	// Milestone 1: submit -> sponsor disputes -> 2-of-3 arbiters vote Split5050 (code=3)
 	testing.SetRealm(testing.NewUserRealm(builder))
-	SubmitMilestone(cross(cur), bid, 1, "https://github.com/tranviet28/gnostream/commit/abc123")
+	SubmitMilestone(cross(cur), bid, 1, "https://github.com/tranviet28/tavernstream/commit/abc123")
 
 	testing.SetRealm(testing.NewUserRealm(sponsor))
 	OpenDispute(cross(cur), bid, 1, "Missing edge-case unit tests")
@@ -162,7 +162,7 @@ func TestBountyMilestoneApprovalAndDisputeQuorum(cur realm, t *testing.T) {
 		t.Fatalf("first vote should not reach quorum, got %s", res1)
 	}
 	// Double-vote by arb1 must abort
-	uassert.AbortsWithMessage(t, cur, "gnostream: arbiter already voted", func() {
+	uassert.AbortsWithMessage(t, cur, "tavernstream: arbiter already voted", func() {
 		VoteDispute(cross(cur), bid, 1, 3)
 	})
 
@@ -225,7 +225,7 @@ func TestDisputeDeadlock111FallbackAndRenderRoutes(cur realm, t *testing.T) {
 
 	// Render routes smoke & content assertions
 	home := Render("")
-	if !strings.Contains(home, "GnoStream") || !strings.Contains(home, "Deadlock Test") {
+	if !strings.Contains(home, "TavernStream") || !strings.Contains(home, "Deadlock Test") {
 		t.Fatalf("home render missing expected content")
 	}
 	bDetail := Render("bounty/1")
@@ -249,7 +249,7 @@ func TestSecurityIsUserCallAndAuthGuards(cur realm, t *testing.T) {
 	testing.IssueCoins(sponsor, coins)
 	testing.SetRealm(testing.NewCodeRealm("gno.land/r/attacker/proxy"))
 	testing.SetOriginSend(coins)
-	uassert.AbortsWithMessage(t, cur, "gnostream: only direct user calls (maketx call) accepted", func() {
+	uassert.AbortsWithMessage(t, cur, "tavernstream: only direct user calls (maketx call) accepted", func() {
 		CreateStream(cross(cur), recipient, "Spoofed Stream", 0, 100, true)
 	})
 
@@ -261,15 +261,15 @@ func TestSecurityIsUserCallAndAuthGuards(cur realm, t *testing.T) {
 	// Random attacker cannot claim or cancel
 	testing.SetRealm(testing.NewUserRealm(attacker))
 	testing.SetOriginSend(nil)
-	uassert.AbortsWithMessage(t, cur, "gnostream: only recipient or sponsor may claim", func() {
+	uassert.AbortsWithMessage(t, cur, "tavernstream: only recipient or sponsor may claim", func() {
 		ClaimStream(cross(cur), sid)
 	})
-	uassert.AbortsWithMessage(t, cur, "gnostream: only sponsor may cancel stream", func() {
+	uassert.AbortsWithMessage(t, cur, "tavernstream: only sponsor may cancel stream", func() {
 		CancelStream(cross(cur), sid)
 	})
 	// Recipient cannot cancel sponsor's stream
 	testing.SetRealm(testing.NewUserRealm(recipient))
-	uassert.AbortsWithMessage(t, cur, "gnostream: only sponsor may cancel stream", func() {
+	uassert.AbortsWithMessage(t, cur, "tavernstream: only sponsor may cancel stream", func() {
 		CancelStream(cross(cur), sid)
 	})
 }

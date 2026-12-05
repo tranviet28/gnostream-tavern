@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Deploys GnoStream packages (p/streammath then r/gnostream) to Gno.land Onyx Testnet (onyx-1).
+    Deploys TavernStream packages (p/streammath then r/tavernstream) to Gno.land Onyx Testnet (onyx-1).
 .DESCRIPTION
     Checks testnet ugnot balance on rpc.onyx.testnets.gno.land first.
     Requires a funded key in gnokey (faucet: https://faucet.gno.land).
@@ -44,7 +44,7 @@ if ([string]::IsNullOrWhiteSpace($decoded) -or $decoded -eq '""' -or $decoded -n
 }
 
 $pDir = Join-Path $RepoRoot "gno\p\streammath"
-$rDir = Join-Path $RepoRoot "gno\r\gnostream"
+$rDir = Join-Path $RepoRoot "gno\r\tavernstream"
 
 Write-Host "`n[1/2] Deploying pure package gno.land/p/$Namespace/streammath ..." -ForegroundColor Cyan
 & $GnokeyBin maketx addpkg `
@@ -60,10 +60,10 @@ Write-Host "`n[1/2] Deploying pure package gno.land/p/$Namespace/streammath ..."
 
 if ($LASTEXITCODE -ne 0) { throw "Failed to deploy p/streammath" }
 
-Write-Host "`n[2/2] Deploying realm gno.land/r/$Namespace/gnostream ..." -ForegroundColor Cyan
+Write-Host "`n[2/2] Deploying realm gno.land/r/$Namespace/tavernstream ..." -ForegroundColor Cyan
 & $GnokeyBin maketx addpkg `
     -home $KeyHome `
-    -pkgpath "gno.land/r/$Namespace/gnostream" `
+    -pkgpath "gno.land/r/$Namespace/tavernstream" `
     -pkgdir $rDir `
     -gas-fee $GasFee `
     -gas-wanted $GasWanted `
@@ -72,7 +72,7 @@ Write-Host "`n[2/2] Deploying realm gno.land/r/$Namespace/gnostream ..." -Foregr
     -broadcast `
     $KeyName
 
-if ($LASTEXITCODE -ne 0) { throw "Failed to deploy r/gnostream" }
+if ($LASTEXITCODE -ne 0) { throw "Failed to deploy r/tavernstream" }
 
 Write-Host "`nDeployed cleanly to $ChainId!" -ForegroundColor Green
-Write-Host "  gnoweb URL: https://onyx.testnets.gno.land/r/$Namespace/gnostream"
+Write-Host "  gnoweb URL: https://onyx.testnets.gno.land/r/$Namespace/tavernstream"

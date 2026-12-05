@@ -2,7 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { GnoStreamEngine } from "./src/stateEngine.mjs";
+import { TavernStreamEngine } from "./src/stateEngine.mjs";
 import {
   ONYX_RPC_URL,
   ONYX_CHAIN_ID,
@@ -39,7 +39,7 @@ async function readBody(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
-export function createServer({ engine = new GnoStreamEngine(), rpcUrl = ONYX_RPC_URL } = {}) {
+export function createServer({ engine = new TavernStreamEngine(), rpcUrl = ONYX_RPC_URL } = {}) {
   let cachedOnyx = null;
   let cachedOnyxAt = 0;
 
@@ -71,7 +71,7 @@ export function createServer({ engine = new GnoStreamEngine(), rpcUrl = ONYX_RPC
       const pathname = url.pathname;
 
       if (pathname === "/api/health") {
-        return json(res, 200, { ok: true, service: "gnostream-tavern", chainId: ONYX_CHAIN_ID });
+        return json(res, 200, { ok: true, service: "tavernstream", chainId: ONYX_CHAIN_ID });
       }
       if (pathname === "/api/onyx") {
         const telemetry = await getOnyxTelemetry(url.searchParams.get("refresh") === "1");
@@ -153,6 +153,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const port = Number(process.env.PORT || 4321);
   const srv = createServer();
   srv.listen(port, "127.0.0.1", () => {
-    console.log(`GnoStream Onyx Console listening on http://127.0.0.1:${port}`);
+    console.log(`TavernStream Onyx Console listening on http://127.0.0.1:${port}`);
   });
 }

@@ -1,4 +1,4 @@
-package gnostream
+package tavernstream
 
 import (
 	"chain"
@@ -31,24 +31,24 @@ func CreateBounty(
 ) uint64 {
 	sponsor, totalFunded := requireOriginUgnot(cur)
 	if !builder.IsValid() || builder == sponsor {
-		panic("gnostream: invalid builder address")
+		panic("tavernstream: invalid builder address")
 	}
 	cleanTitle := validateTitle(title)
 	if deadlineSeconds <= 0 {
-		panic("gnostream: deadlineSeconds must be > 0")
+		panic("tavernstream: deadlineSeconds must be > 0")
 	}
 
 	arbs := [ArbiterPanelSize]address{arbiter1, arbiter2, arbiter3}
 	for i := 0; i < ArbiterPanelSize; i++ {
 		if !arbs[i].IsValid() {
-			panic("gnostream: invalid arbiter address")
+			panic("tavernstream: invalid arbiter address")
 		}
 		if arbs[i] == sponsor || arbs[i] == builder {
-			panic("gnostream: arbiter cannot be sponsor or builder")
+			panic("tavernstream: arbiter cannot be sponsor or builder")
 		}
 		for j := i + 1; j < ArbiterPanelSize; j++ {
 			if arbs[i] == arbs[j] {
-				panic("gnostream: duplicate arbiter address")
+				panic("tavernstream: duplicate arbiter address")
 			}
 		}
 	}
@@ -56,7 +56,7 @@ func CreateBounty(
 	titles := strings.Split(milestoneTitlesCSV, ",")
 	amtStrs := strings.Split(milestoneAmountsCSV, ",")
 	if len(titles) == 0 || len(titles) > MaxMilestones || len(titles) != len(amtStrs) {
-		panic("gnostream: invalid milestones specification")
+		panic("tavernstream: invalid milestones specification")
 	}
 
 	milestones := make([]*Milestone, len(titles))
@@ -64,11 +64,11 @@ func CreateBounty(
 	for i := 0; i < len(titles); i++ {
 		mt := strings.TrimSpace(titles[i])
 		if mt == "" || len(mt) > MaxTitleLen {
-			panic("gnostream: invalid milestone title")
+			panic("tavernstream: invalid milestone title")
 		}
 		amt, err := strconv.ParseInt(strings.TrimSpace(amtStrs[i]), 10, 64)
 		if err != nil || amt <= 0 {
-			panic("gnostream: invalid milestone ugnot amount")
+			panic("tavernstream: invalid milestone ugnot amount")
 		}
 		sum += amt
 		milestones[i] = &Milestone{
@@ -79,7 +79,7 @@ func CreateBounty(
 		}
 	}
 	if sum != totalFunded {
-		panic("gnostream: milestone amounts must equal attached ugnot")
+		panic("tavernstream: milestone amounts must equal attached ugnot")
 	}
 
 	now := time.Now().Unix()
@@ -113,23 +113,23 @@ func CreateBounty(
 // SubmitMilestone lets the builder submit a deliverable hash/URI for a pending milestone before deadline.
 func SubmitMilestone(cur realm, bountyID uint64, milestoneIdx int, deliverable string) {
 	if !cur.Previous().IsUserCall() {
-		panic("gnostream: only direct user calls accepted")
+		panic("tavernstream: only direct user calls accepted")
 	}
 	caller := cur.Previous().Address()
 	b := mustGetBounty(bountyID)
 	if caller != b.Builder {
-		panic("gnostream: only builder may submit milestone")
+		panic("tavernstream: only builder may submit milestone")
 	}
 	ms := mustGetMilestone(b, milestoneIdx)
 	if ms.Status != MilestonePending {
-		panic("gnostream: milestone is not pending")
+		panic("tavernstream: milestone is not pending")
 	}
 	if time.Now().Unix() > b.Deadline {
-		panic("gnostream: bounty deadline passed")
+		panic("tavernstream: bounty deadline passed")
 	}
 	clean := strings.TrimSpace(deliverable)
 	if clean == "" || len(clean) > MaxDeliverableLen {
-		panic("gnostream: deliverable must be 1..256 bytes")
+		panic("tavernstream: deliverable must be 1..256 bytes")
 	}
 
 	ms.Deliverable = clean
@@ -147,16 +147,16 @@ func SubmitMilestone(cur realm, bountyID uint64, milestoneIdx int, deliverable s
 // ApproveMilestone lets the sponsor approve a pending or submitted milestone and release ugnot to builder.
 func ApproveMilestone(cur realm, bountyID uint64, milestoneIdx int) int64 {
 	if !cur.Previous().IsUserCall() {
-		panic("gnostream: only direct user calls accepted")
+		panic("tavernstream: only direct user calls accepted")
 	}
 	caller := cur.Previous().Address()
 	b := mustGetBounty(bountyID)
 	if caller != b.Sponsor {
-		panic("gnostream: only sponsor may approve milestone")
+		panic("tavernstream: only sponsor may approve milestone")
 	}
 	ms := mustGetMilestone(b, milestoneIdx)
 	if ms.Status != MilestoneSubmitted && ms.Status != MilestonePending {
-		panic("gnostream: milestone cannot be approved in current status")
+		panic("tavernstream: milestone cannot be approved in current status")
 	}
 
 	amt := ms.Amount
@@ -181,20 +181,20 @@ func ApproveMilestone(cur realm, bountyID uint64, milestoneIdx int) int64 {
 // Callable by either sponsor or builder.
 func OpenDispute(cur realm, bountyID uint64, milestoneIdx int, reason string) {
 	if !cur.Previous().IsUserCall() {
-		panic("gnostream: only direct user calls accepted")
+		panic("tavernstream: only direct user calls accepted")
 	}
 	caller := cur.Previous().Address()
 	b := mustGetBounty(bountyID)
 	if caller != b.Sponsor && caller != b.Builder {
-		panic("gnostream: only sponsor or builder may open dispute")
+		panic("tavernstream: only sponsor or builder may open dispute")
 	}
 	ms := mustGetMilestone(b, milestoneIdx)
 	if ms.Status != MilestoneSubmitted {
-		panic("gnostream: only submitted milestones can be disputed")
+		panic("tavernstream: only submitted milestones can be disputed")
 	}
 	cleanReason := strings.TrimSpace(reason)
 	if cleanReason == "" || len(cleanReason) > MaxDeliverableLen {
-		panic("gnostream: dispute reason must be 1..256 bytes")
+		panic("tavernstream: dispute reason must be 1..256 bytes")
 	}
 
 	ms.Status = MilestoneDisputed
@@ -213,13 +213,13 @@ func OpenDispute(cur realm, bountyID uint64, milestoneIdx int, reason string) {
 // As soon as 2-of-3 arbiters agree on a verdict, funds settle automatically and deterministically.
 func VoteDispute(cur realm, bountyID uint64, milestoneIdx int, verdictCode int) string {
 	if !cur.Previous().IsUserCall() {
-		panic("gnostream: only direct user calls accepted")
+		panic("tavernstream: only direct user calls accepted")
 	}
 	caller := cur.Previous().Address()
 	b := mustGetBounty(bountyID)
 	ms := mustGetMilestone(b, milestoneIdx)
 	if ms.Status != MilestoneDisputed {
-		panic("gnostream: milestone is not in dispute")
+		panic("tavernstream: milestone is not in dispute")
 	}
 
 	arbIdx := -1
@@ -230,17 +230,17 @@ func VoteDispute(cur realm, bountyID uint64, milestoneIdx int, verdictCode int) 
 		}
 	}
 	if arbIdx < 0 {
-		panic("gnostream: caller is not an appointed arbiter")
+		panic("tavernstream: caller is not an appointed arbiter")
 	}
 	if ms.Votes[arbIdx] != streammath.VerdictNone {
-		panic("gnostream: arbiter already voted")
+		panic("tavernstream: arbiter already voted")
 	}
 
 	verdict := streammath.Verdict(verdictCode)
 	if verdict != streammath.VerdictReleaseBuilder &&
 		verdict != streammath.VerdictRefundSponsor &&
 		verdict != streammath.VerdictSplit5050 {
-		panic("gnostream: verdictCode must be 1 (release), 2 (refund), or 3 (split5050)")
+		panic("tavernstream: verdictCode must be 1 (release), 2 (refund), or 3 (split5050)")
 	}
 
 	ms.Votes[arbIdx] = verdict
@@ -270,7 +270,7 @@ func VoteDispute(cur realm, bountyID uint64, milestoneIdx int, verdictCode int) 
 
 	toBuilder, toSponsor := streammath.ComputeDisputeSplit(ms.Amount, finalVerdict)
 	if toBuilder+toSponsor != ms.Amount {
-		panic("gnostream: dispute split conservation failed")
+		panic("tavernstream: dispute split conservation failed")
 	}
 
 	ms.Status = MilestoneResolved
@@ -306,15 +306,15 @@ func VoteDispute(cur realm, bountyID uint64, milestoneIdx int, verdictCode int) 
 // after the bounty deadline has passed. Submitted or disputed milestones remain protected for fair review.
 func ReclaimExpiredBounty(cur realm, bountyID uint64) int64 {
 	if !cur.Previous().IsUserCall() {
-		panic("gnostream: only direct user calls accepted")
+		panic("tavernstream: only direct user calls accepted")
 	}
 	caller := cur.Previous().Address()
 	b := mustGetBounty(bountyID)
 	if caller != b.Sponsor {
-		panic("gnostream: only sponsor may reclaim expired bounty")
+		panic("tavernstream: only sponsor may reclaim expired bounty")
 	}
 	if time.Now().Unix() <= b.Deadline {
-		panic("gnostream: deadline not yet passed")
+		panic("tavernstream: deadline not yet passed")
 	}
 
 	var refund int64
@@ -326,7 +326,7 @@ func ReclaimExpiredBounty(cur realm, bountyID uint64) int64 {
 		}
 	}
 	if refund == 0 {
-		panic("gnostream: no pending milestones to reclaim")
+		panic("tavernstream: no pending milestones to reclaim")
 	}
 
 	b.TotalRefunded += refund
@@ -345,18 +345,18 @@ func ReclaimExpiredBounty(cur realm, bountyID uint64) int64 {
 
 func mustGetBounty(bountyID uint64) *Bounty {
 	if bountyID == 0 {
-		panic("gnostream: invalid bounty ID")
+		panic("tavernstream: invalid bounty ID")
 	}
 	b, ok := bounties.Get(parseUint64ID(bountyID)).(*Bounty)
 	if !ok {
-		panic("gnostream: bounty not found")
+		panic("tavernstream: bounty not found")
 	}
 	return b
 }
 
 func mustGetMilestone(b *Bounty, idx int) *Milestone {
 	if idx < 0 || idx >= len(b.Milestones) {
-		panic("gnostream: invalid milestone index")
+		panic("tavernstream: invalid milestone index")
 	}
 	return b.Milestones[idx]
 }

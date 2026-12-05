@@ -1,11 +1,11 @@
 {
-  "name": "gnostream-tavern",
+  "name": "tavernstream",
   "version": "1.0.0",
   "type": "module",
-  "description": "GnoStream — Native GNOT Streaming Treasury, Milestone Bounty Escrow & 2-of-3 Arbiter Dispute Realm for Gno.land (Onyx Testnet)",
+  "description": "TavernStream — Native GNOT Streaming Treasury, Milestone Bounty Escrow & 2-of-3 Arbiter Dispute Realm for Gno.land (Onyx Testnet)",
   "scripts": {
     "start": "node web/server.mjs",
-    "test": "node --test web/test/gnostream.test.mjs"
+    "test": "node --test web/test/tavernstream.test.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
