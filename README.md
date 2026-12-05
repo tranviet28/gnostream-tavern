@@ -122,7 +122,18 @@ npm start
 # Open http://127.0.0.1:4321
 ```
 
-### Deploy to Gno.land Onyx Testnet (`onyx-1`)
+### Live Deployment on Gno.land Onyx Testnet (`onyx-1`)
+
+- **Live `gnoweb` Realm App (`HTTP 200`):** [https://onyx.testnets.gno.land/r/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/tavernstream](https://onyx.testnets.gno.land/r/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/tavernstream)
+- **Live Pure Package (`gnoweb`):** [https://onyx.testnets.gno.land/p/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/streammath](https://onyx.testnets.gno.land/p/g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0/streammath)
+- **Realm Escrow Address (`11 GNOT` live locked):** `g1syqcqhxfu8javqpsvxrdp832dql4za0hr8nsut`
+- **Verified On-Chain Transactions (`onyx-1`):**
+  1. `p/streammath` Publish (`Height 1631590`): `gIpc6z9lsK1vmXsfKpJOT8PtigTN4hkTlHM+N6K20/0=`
+  2. `r/tavernstream` Publish (`Height 1631592`): `+nivbK4dksKqKt0lkfuzi98p7qAi5DiAdAuryCvmtgg=`
+  3. `CreateStream` #1 (`5,000,000 ugnot`, `Height 1631612`): `/x5Q/3RdpkX6tn8V+8TM73BbXb9t11LOSVKyYK3LWek=`
+  4. `CreateBounty` #1 (`6,000,000 ugnot` across 3 milestones, `Height 1631614`): `0YuLb1iV6EhNGbYa4i41ekl9lahuUGCFWFzHrs1KeYY=`
+
+### Re-Deploy or Reproduce on `onyx-1`
 1. Fund deployer address `g1kzl2zw5a3py0t8nv3ppmkcell5me0ru5xlt9v0` via [https://faucet.gno.land](https://faucet.gno.land).
 2. Run the deployment script (publishes `p/streammath` first, then `r/tavernstream`):
 ```powershell
